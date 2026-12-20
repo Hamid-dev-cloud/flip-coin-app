@@ -1,0 +1,21 @@
+
+.coin-image {
+  transition: transform 0.3s ease;
+}
+
+.flipping {
+  animation: flipAnimation 0.8s ease-in-out;
+}
+
+@keyframes flipAnimation {
+  0% {
+    transform: perspective(600px) rotateX(0deg) scale(1);
+  }
+  50% {
+ 
+    transform: perspective(600px) rotateX(800deg) scale(1.12);
+  }
+  100% {
+    transform: perspective(600px) rotateX(1800deg) scale(1);
+  }
+}
