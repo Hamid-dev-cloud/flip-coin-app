@@ -1,12 +1,13 @@
 import React, { useState } from 'react'
 import './FlipCoin.css'
-import { Container, Stack, Image, Group,Button, Text, Card, Center, Title, hashStyleProps } from '@mantine/core'
+import { Container, Stack, Image, Group,Button, Text, Card, Center, Title, hashStyleProps, isOptionsGroup } from '@mantine/core'
 
 const image = [
   {id: 1, name: 'Head', url: '/images/head.png'},
   {id: 2, name: 'Tail', url: '/images/tail.png'}
 ]
-const icon = '/images/flip-coin.png'
+const icon = '/images/flip-coin.png';
+const sound = new Audio('/sounds/voice-flip.wav');
 
 export default function FlipCoin() {
   
@@ -14,6 +15,7 @@ export default function FlipCoin() {
   const [isFlipping, setIsFlipping] = useState(false)
   const [headsCount , setHeadsCount] = useState(0);
   const [tailCount, setTailCount] = useState(0)
+  const [start, setStart] = useState(false);
   
 
 
@@ -21,6 +23,10 @@ export default function FlipCoin() {
   const flipCoin = () => {
 
     if(isFlipping) return;
+
+    sound.currentTime = 0
+    sound.play().catch((err) => console.log('Audio play failed:', err));
+
 
     setIsFlipping(true);
 
@@ -45,6 +51,10 @@ export default function FlipCoin() {
 
   }; 
 
+  const startGame = () => {
+    setStart(true)
+  }
+
   const reset = () => {
     setCurrentCoin(image[0])
     setHeadsCount(0)
@@ -53,32 +63,41 @@ export default function FlipCoin() {
   }
   
   return (
+    <>
+
+    {
+   start 
+   ?    
     <Container
      fluid
      mih={'100vh'}
      bg={'#DED6C1'}
     >
+   
     <Stack
      align='center'
     >
      <Title 
       order={1}
-      bg={'#EBE2CC'}
+      c={'#EBE2CC'}
+      bg={'#131B2B'}
       py={'sm'}
-      w={'80%'}
+      w={'90%'}
       style={{borderRadius: '5px', boxShadow: '0 5px 5px #B7B09E'}}
       align='center'
       mt={'md'}
-     >Flip Coin</Title>  
+     >
+      Flip Coin</Title>  
      <Card 
        withBorder
-       w={210}
-       h={210}
+       w={250}
+       h={230}
        shadow='lg'
+       mt={20}
 
       >
        <Center
-          mih={150}
+          mih={190}
         >
          <Image 
           src={currentCoin.url}
@@ -89,11 +108,18 @@ export default function FlipCoin() {
           />  
        </Center>
      </Card>
-       <Text>{isFlipping ? 'flipping...' : currentCoin.name}</Text>
+       <Title
+        order={2}
+        style={{border: '1px solid #B7B09E', borderRadius: '10px'}}
+        p={'xs'}
+        bg={'#CFC6B1'}
+        w={170}
+        align='center'
+       >{isFlipping ? 'flipping...' : currentCoin.name}</Title>
        <Group
         justify='space-between'
         gap={80}
-        mt={50}
+        mt={10}
        >
          <Button 
         onClick={flipCoin}
@@ -114,9 +140,9 @@ export default function FlipCoin() {
        
        <Group 
         justify='space-between' 
-        w={'60%'}
+        w={{ base: '95%', sm: '60%', md: 450 }}
         px={'md'}
-        mt={30}
+        mt={10}
         style={{border: '1px solid #929294', borderRadius: '9px', boxShadow: '2px 4px 5px #c7c0b8'}}
         >
         <Stack 
@@ -141,5 +167,46 @@ export default function FlipCoin() {
 
     </Stack>
     </Container>
+  :
+  
+  <Container 
+   bg={'#DED6C1'}
+   fluid
+   h='100vh'
+   pt={150}
+  >
+    <Card
+    maw={400}
+    w={'90%'}
+    mx={'auto'}
+    withBorder
+    bg={'#5D866C'}
+   >
+    <Stack
+      align='center'
+    >
+      <Title 
+       c={'#DED6C1'} 
+      >Flip Coin</Title>
+      <Image src={icon} w={60}/>
+      <Text
+       c={'#ebe7de'}
+       size='lg'
+       fw={'bold'}
+       ff={'monospace'}
+      >Take Your Chance</Text>
+      <Button 
+       onClick={startGame}
+       bg={'#DED6C1'}
+       fullWidth
+       c={'#AA5E7A'}
+       style={{cursor: 'pointer'}}
+      >Start Game</Button>
+    </Stack>
+   </Card>
+  </Container>
+  }
+    
+    </>
   )
 }
