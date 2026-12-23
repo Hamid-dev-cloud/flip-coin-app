@@ -1,6 +1,6 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import './FlipCoin.css'
-import { Container, Stack, Image, Group,Button, Text, Card, Center, Title, hashStyleProps, isOptionsGroup } from '@mantine/core'
+import { Container, NumberInput,Stack, Image, Group,Button, Text, Card, Center, Title, hashStyleProps, isOptionsGroup } from '@mantine/core'
 
 const image = [
   {id: 1, name: 'Head', url: '/images/head.png'},
@@ -15,26 +15,80 @@ export default function FlipCoin() {
   const [isFlipping, setIsFlipping] = useState(false)
   const [headsCount , setHeadsCount] = useState(0);
   const [tailCount, setTailCount] = useState(0)
-  const [start, setStart] = useState(false);
-  
+  const [totalRound, setTotalRound] = useState(10);
+  const [currentRound, setCurrentRound] = useState(0)
+  const [userScore, setUserScore] = useState({
+    tails: 0,
+    heads: 0
+  });
+  const [computerScore, setComputerScore] = useState({
+    tails: 0,
+    heads: 0
+  })
+  const gameStatus = {
+    READY: 'ready',
+    PLAYING: 'playing',
+    FINISHED: 'finished'
+  }
+  const [status, setStatus] = useState(gameStatus.READY)
+  const [isComputerFlipping, setIsComputerFlipping] = useState(false)
+  const [animation, setAnimation] = useState(false)
 
 
+  useEffect(() => {
+    if(isComputerFlipping){
+      flipCoin('computer')
+    }
+  }, [isComputerFlipping])
 
-  const flipCoin = () => {
+  const flipCoin = (player) => {
 
-    if(isFlipping) return;
+    if(player === 'user' && isFlipping) return;
+
+    if(player === 'computer' && !isComputerFlipping) return;
 
     sound.currentTime = 0
     sound.play().catch((err) => console.log('Audio play failed:', err));
 
 
     setIsFlipping(true);
+    setAnimation(true)
 
     const randomFlip = Math.random() < 0.5 ? image[0] : image[1];
-    console.log(randomFlip)
+
+    if(player === 'user'){
+      if(randomFlip.name === 'Tail'){
+        setUserScore((prev) => ({
+          ...prev, 
+          tails: prev.tails + 1
+        }));
+      }
+      else {
+        setUserScore((prev) => ({
+          ...prev, 
+          heads: prev.heads + 1
+        }));
+      }
+    }
+    else if(player === 'computer'){
+      if(randomFlip.name === 'Tail'){
+        setComputerScore((prev) => ({
+          ...prev, 
+          tails: prev.tails + 1
+        }));
+      }
+      else {
+        setComputerScore((prev) => ({
+          ...prev, 
+          heads: prev.heads + 1
+        }));
+      }
+    }
+
     
     setTimeout(() => {
       setCurrentCoin(randomFlip);
+      setAnimation(false)
       if(randomFlip.name === 'Head'){
         setHeadsCount(prev => prev + 1 );
       }
@@ -44,15 +98,37 @@ export default function FlipCoin() {
     }, 500);
 
     setTimeout(() => {
-      setIsFlipping(false)
-    }, 1000);
+      if(player === 'user'){
+        setIsComputerFlipping(true)
+        setIsFlipping(true)
+        
+      }
+      else {
+        setIsComputerFlipping(false)
+        setIsFlipping(false)
+        setAnimation(false)
+      }
+      
+    }, 2000);
 
    
 
   }; 
 
   const startGame = () => {
-    setStart(true)
+   if(totalRound < 1 || totalRound > 100){
+    return
+   }
+   setComputerScore({
+    tails: 0,
+    heads: 0
+   })
+   setUserScore({
+    tails: 0,
+    heads: 0
+   })
+   setCurrentRound(0)
+   setStatus(gameStatus.PLAYING);
   }
 
   const reset = () => {
@@ -62,12 +138,9 @@ export default function FlipCoin() {
     setIsFlipping(false)
   }
   
-  return (
-    <>
-
-    {
-   start 
-   ?    
+  
+  if (status === gameStatus.PLAYING){ 
+    return (
     <Container
      fluid
      mih={'100vh'}
@@ -104,7 +177,7 @@ export default function FlipCoin() {
           alt={currentCoin.name}
           w={150}
           h={150}
-          className={`coin-image ${isFlipping ? 'flipping' : ''}`}
+          className={`coin-image ${animation ? 'flipping' : ''}`}
           />  
        </Center>
      </Card>
@@ -121,13 +194,13 @@ export default function FlipCoin() {
         gap={80}
         mt={10}
        >
-         <Button 
-        onClick={flipCoin}
-        disabled={isFlipping}
-        bg={isFlipping ? 'gray' : '#5D866C'}
-        c={'white'}
-        fw={'bolder'}
-        style={{cursor: isFlipping ? 'wait' : 'pointer'}}
+        <Button 
+          onClick={() => flipCoin('user')}
+          disabled={isFlipping}
+          bg={isFlipping ? 'gray' : '#5D866C'}
+          c={'white'}
+          fw={'bolder'}
+          style={{cursor: isFlipping ? 'wait' : 'pointer'}}
         >Flip</Button>
         <Button
          onClick={reset}
@@ -167,8 +240,13 @@ export default function FlipCoin() {
 
     </Stack>
     </Container>
-  :
+    )
+  };
   
+  
+  if (status === gameStatus.READY){
+
+  return (
   <Container 
    bg={'#DED6C1'}
    fluid
@@ -188,7 +266,15 @@ export default function FlipCoin() {
       <Title 
        c={'#DED6C1'} 
       >Flip Coin</Title>
-      <Image src={icon} w={60}/>
+      <Image src={icon}  w={60}/>
+      <NumberInput 
+       label={'Total of rounds'}
+       placeholder='enter a number'
+       value={totalRound}
+       onChange={setTotalRound}
+       min={1}
+       max={100}
+      />
       <Text
        c={'#ebe7de'}
        size='lg'
@@ -205,8 +291,7 @@ export default function FlipCoin() {
     </Stack>
    </Card>
   </Container>
-  }
-    
-    </>
-  )
+    )
+  };
+
 }
